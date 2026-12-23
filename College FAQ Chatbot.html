@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<!-- saved from url=(0022)http://127.0.0.1:5000/ -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>College FAQ Chatbot</title>
+
+    <style>
+        body {
+    background-image: url("/static/college-bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
+
+    body {
+       font-family: Arial, sans-serif;
+    background-image: url("/static/college-bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    min-height: 100vh;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding-right: 60px;
+    box-sizing: border-box;
+}
+        .chat-container {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h2 {
+            text-align: center;
+            color: #2455a4;
+            margin-top: 5px;
+        }
+
+        .welcome {
+            text-align: center;
+            color: #555;
+        }
+
+        #chatbox {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin: 15px 0;
+            border-radius: 12px;
+            background: #f8faff;
+        }
+
+        .user {
+            background: #dce9ff;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 8px;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .bot {
+            background: #e1f7e9;
+            padding: 10px;
+            border-radius: 10px;
+            margin: 8px;
+            overflow-wrap: anywhere;
+        }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            border: 1px solid #aaa;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px 15px;
+            background: #2455a4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #163b78;
+        }
+
+        .clear-button {
+            display: block;
+            margin: 15px auto 0;
+            background: #e05252;
+        }
+
+        .clear-button:hover {
+            background: #bd3030;
+        }
+
+        @media (max-width: 480px) {
+            .chat-container {
+                padding: 18px;
+            }
+
+            #chatbox {
+                height: 280px;
+            }
+        .robot {
+    text-align: center;
+    font-size: 55px;
+    margin-bottom: 10px;
+    }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+<div class="robot">
+    🤖
+</div>
+    <h2>🎓 College FAQ Chatbot</h2>
+
+    <p class="welcome">
+        Welcome! Ask your college questions.
+    </p>
+
+    <div id="chatbox">
+        <div class="bot">
+            Hello! How can I help you?
+        </div>
+    </div>
+
+    <form id="chatForm">
+
+        <input type="text" id="message" placeholder="Type your question..." required="">
+
+        <button type="submit">Send</button>
+
+        <button type="button" onclick="startVoice()">
+            🎤 Speak
+        </button>
+
+    </form>
+
+    <button type="button" class="clear-button" onclick="clearChat()">
+        🗑️ Clear Chat
+    </button>
+
+</div>
+
+<script>
+
+    document.getElementById("chatForm")
+    .addEventListener("submit", async function(e) {
+
+        e.preventDefault();
+
+        let input = document.getElementById("message");
+        let message = input.value.trim();
+
+        if (!message) return;
+
+        let chatbox = document.getElementById("chatbox");
+
+        let userMessage = document.createElement("div");
+        userMessage.className = "user";
+        userMessage.textContent = message;
+
+        chatbox.appendChild(userMessage);
+
+        input.value = "";
+
+        let botMessage = document.createElement("div");
+        botMessage.className = "bot";
+        botMessage.textContent = "Typing...";
+
+        chatbox.appendChild(botMessage);
+
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+        try {
+
+            let response = await fetch("/get", {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                    "application/x-www-form-urlencoded"
+                },
+                body: "message=" +
+                    encodeURIComponent(message)
+            });
+
+            let answer = await response.text();
+
+            botMessage.textContent = answer;
+
+        } catch (error) {
+
+            botMessage.textContent =
+                "Sorry! Something went wrong.";
+
+        }
+
+        chatbox.scrollTop = chatbox.scrollHeight;
+
+    });
+
+
+    function clearChat() {
+
+        document.getElementById("chatbox").innerHTML =
+            '<div class="bot">Hello! How can I help you?</div>';
+
+    }
+
+
+    function startVoice() {
+
+        let SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+
+            alert("Voice input is not supported in this browser.");
+            return;
+
+        }
+
+        let recognition = new SpeechRecognition();
+
+        recognition.lang = "en-IN";
+
+        recognition.onresult = function(event) {
+
+            let message =
+                event.results[0][0].transcript;
+
+            document.getElementById("message").value = message;
+
+        };
+
+        recognition.start();
+
+    }
+
+</script>
+
+
+</body></html>
